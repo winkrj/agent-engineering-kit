@@ -21,7 +21,7 @@
 ## Prohibited Actions and Approval Requirements
 
 - Never perform: `<project-specific action that must not occur>`
-- Requires explicit approval: `<project-specific action, approval scope, and prerequisites>`
+- Requires explicit approval: `<project-specific action, approval scope, timing, prerequisites, and whether earlier approval remains valid>`
 
 Populate these separately from actual project requirements. Template placeholders do not create approval requirements; do not reclassify a prohibited action as approval-gated without an explicit policy change.
 

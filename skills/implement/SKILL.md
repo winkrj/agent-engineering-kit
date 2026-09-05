@@ -7,6 +7,8 @@ description: Implement a scoped code change through exploration, relevant tests,
 
 This `SKILL.md` is the self-contained runtime source for the implementation workflow. It must remain usable after the Skill directory is installed outside this repository. `docs/development-workflow.md` is human-facing architecture documentation, not a runtime dependency. Keep the workflow proportional to task risk.
 
+Treat an implementation request as authorization to carry its stated scope through verification and review, subject to applicable approval requirements. Adapt the plan as new evidence or user steering arrives without dropping unfinished requested work. These sections describe the required outcomes and boundaries, not a sequence of user approval checkpoints.
+
 ## 1. Understand
 
 - Establish the requested outcome, scope, constraints, prohibited changes, and completion evidence from the request, prior conversation, and relevant files.
@@ -21,6 +23,7 @@ This `SKILL.md` is the self-contained runtime source for the implementation work
 - Find relevant tests, configuration, conventions, and the closest existing pattern.
 - Explore directly when the task is small and locations are clear.
 - Use the read-only Explorer subagent when locations are unclear, multiple modules are involved, architecture or execution flow must be mapped, or exploration noise would pollute the main context.
+- Delegate a concrete independent exploration task while continuing useful work locally. Use an available read-only role; a plugin does not install or enforce a subagent sandbox. If that role is unavailable, report the limitation and continue permitted direct exploration rather than stalling the whole task.
 - Require a concise summary: relevant files, current flow, existing patterns, constraints, risks, and recommended files to modify.
 
 ## 3. Plan
@@ -40,13 +43,13 @@ This `SKILL.md` is the self-contained runtime source for the implementation work
 
 - Run the narrowest relevant tests first and broader verification when justified.
 - On failure, diagnose using evidence, make the smallest fix, and retest.
-- Limit fix-and-retest iterations for the same failure to 3. At the limit, stop that loop, not independent authorized work. Do not reset the limit by relabeling the same failure or repeat checks without a changed input or concrete evidence that a rerun is useful.
+- Limit fix-and-retest iterations for the same failure to 3. The initial verification is not a fix iteration; one attempted fix and its relevant retest count as one iteration. At the limit, stop that loop, not independent authorized work. Do not reset the limit by changing workflow stages or relabeling the same failure, or repeat checks without a changed input or concrete evidence that a rerun is useful.
 - If still failing, report the failing verification, attempted fixes, current cause hypothesis, remaining impact, and whether human judgment or action is needed. Do not claim the affected work is complete.
 
 ## 6. Independent review
 
 - After code or behavior changes and relevant tests, use the read-only Reviewer subagent.
-- Reviewer uses the `review` Skill as the canonical checklist and reports Critical and High counts.
+- Reviewer uses the bundled [review Skill](../review/SKILL.md) as the canonical checklist and reports Critical and High counts. Prefer an available Reviewer with a read-only sandbox. A prose instruction to avoid edits is not evidence of that sandbox; disclose unavailable enforcement and do not silently substitute a weaker boundary where read-only isolation is required.
 - Reviewer may be skipped for behavior-neutral typo, comment-only, or very small documentation changes. State the reason when skipping.
 
 ## 7. Bounded review fix loop
@@ -59,8 +62,10 @@ This `SKILL.md` is the self-contained runtime source for the implementation work
 ## 8. Final verification and diff review
 
 - Run the project verification entrypoint when available. A command may supply evidence for multiple build/test/check requirements. Reuse results for the same relevant source and environment state; rerun when subsequent changes, failures, or environment changes invalidate them.
+- If final verification fails, return to diagnosis, an in-scope fix, and retesting within the remaining Test/Fix limit. Moving to final verification does not reset either loop's limit.
+- If a fix after review changes code or behavior, rerun affected verification and obtain independent review of that change within the remaining review cycles. Earlier review counts do not establish the result for an unreviewed change. If a required check or review cannot be completed within the limits, report the affected work as incomplete.
 - Review the complete diff for scope creep, accidental edits, debug output, and missed call sites.
-- DONE evidence should include available build/compile, relevant tests, project verification, and either an actual Reviewer result of Critical = 0 and High = 0 or the permitted skip condition and its reason. A skipped, unavailable, or not-run review is not a zero-finding result. Reviewer unavailability does not itself permit skipping an otherwise required independent review.
+- Claim DONE only when the requested outcome and applicable project completion conditions are met. Evidence must include passing supported build/compile, relevant tests, project verification, and either an actual Reviewer result of Critical = 0 and High = 0 or the permitted skip condition and its reason. A skipped, unavailable, or not-run review is not a zero-finding result. Reviewer unavailability does not itself permit skipping an otherwise required independent review. Explain unsupported checks without inventing requirements; unavailable required evidence or a failed required check is not a completed requirement.
 - Distinguish passed, failed, skipped, unavailable, and not-run checks.
 
 ## 9. Report

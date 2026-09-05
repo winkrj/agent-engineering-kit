@@ -1,14 +1,21 @@
 #!/bin/sh
 set -u
 
+# Plugin skills are installed by Codex. This script installs companion policy/agents.
+case "${1:---support-only}" in
+  --support-only) STABLE_SKILLS="" ;;
+  --legacy) STABLE_SKILLS="implement review bootstrap-project" ;;
+  *) printf 'Usage: %s [--support-only|--legacy]\n' "$0" >&2; exit 2 ;;
+esac
+[ "$#" -le 1 ] || { printf 'Too many arguments\n' >&2; exit 2; }
+
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
-CODEX_DIR=${CODEX_HOME:-"$HOME/.codex"}
+CODEX_DIR=${AEK_CODEX_HOME:-${CODEX_HOME:-"$HOME/.codex"}}
 SKILLS_DIR=${AEK_SKILLS_HOME:-"$HOME/.agents/skills"}
 AGENTS_DIR=${AEK_AGENTS_HOME:-"$CODEX_DIR/agents"}
 GLOBAL_SOURCE="$REPO_DIR/global/AGENTS.md"
 GLOBAL_TARGET="$CODEX_DIR/AGENTS.md"
-STABLE_SKILLS="implement review bootstrap-project"
 STABLE_AGENTS="reviewer explorer"
 
 fail() {
@@ -46,9 +53,7 @@ check_available "$GLOBAL_TARGET" "$GLOBAL_SOURCE" "Global AGENTS"
 for skill in $STABLE_SKILLS; do
   check_available "$SKILLS_DIR/$skill" "$REPO_DIR/skills/$skill" "Skill '$skill'"
 done
-for agent in $STABLE_AGENTS; do
-  check_available "$AGENTS_DIR/$agent.toml" "$REPO_DIR/.codex/agents/$agent.toml" "Agent '$agent'"
-done
+python3 "$SCRIPT_DIR/agent_files.py" check "$REPO_DIR" "$AGENTS_DIR" || fail "agent preflight failed; no files were changed"
 
 mkdir -p "$CODEX_DIR" "$SKILLS_DIR" "$AGENTS_DIR" || fail "could not create installation directories"
 
@@ -66,16 +71,14 @@ for skill in $STABLE_SKILLS; do
   fi
 done
 
-for agent in $STABLE_AGENTS; do
-  target="$AGENTS_DIR/$agent.toml"
-  if [ ! -L "$target" ]; then
-    ln -s "$REPO_DIR/.codex/agents/$agent.toml" "$target" || fail "could not link Agent '$agent'; installation may be partial"
-    created=$((created + 1))
-  fi
-done
+python3 "$SCRIPT_DIR/agent_files.py" sync "$REPO_DIR" "$AGENTS_DIR" || fail "agent installation failed; installation may be partial"
 
-printf 'Installed Agent Engineering Kit (%s new links).\n' "$created"
+printf 'Installed Agent Engineering Kit support (%s new links).\n' "$created"
 printf 'Global AGENTS: %s\n' "$GLOBAL_TARGET"
-printf 'Stable Skills: %s\n' "$SKILLS_DIR"
+if [ -n "$STABLE_SKILLS" ]; then
+  printf 'Legacy standalone Skills: %s\n' "$SKILLS_DIR"
+else
+  printf 'Skills are managed separately by the Codex plugin.\n'
+fi
 printf 'Stable Agents: %s\n' "$AGENTS_DIR"
 printf 'Start a new Codex run to load updated guidance, Skills, and Agents.\n'

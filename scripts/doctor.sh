@@ -1,16 +1,22 @@
 #!/bin/sh
 set -u
 
+case "${1:---support-only}" in
+  --support-only) STABLE_SKILLS="" ;;
+  --legacy) STABLE_SKILLS="implement review bootstrap-project" ;;
+  *) printf 'Usage: %s [--support-only|--legacy]\n' "$0" >&2; exit 2 ;;
+esac
+[ "$#" -le 1 ] || { printf 'Too many arguments\n' >&2; exit 2; }
+
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
-CODEX_DIR=${CODEX_HOME:-"$HOME/.codex"}
+CODEX_DIR=${AEK_CODEX_HOME:-${CODEX_HOME:-"$HOME/.codex"}}
 SKILLS_DIR=${AEK_SKILLS_HOME:-"$HOME/.agents/skills"}
 AGENTS_DIR=${AEK_AGENTS_HOME:-"$CODEX_DIR/agents"}
 GLOBAL_SOURCE="$REPO_DIR/global/AGENTS.md"
 GLOBAL_TARGET="$CODEX_DIR/AGENTS.md"
-STABLE_SKILLS="implement review bootstrap-project"
 STABLE_AGENTS="reviewer explorer"
-KIT_VERSION=0.1.0
+KIT_VERSION=0.2.0
 REQUIRED_FILES="README.md AGENTS.md CHANGELOG.md .codex/agents/reviewer.toml .codex/agents/explorer.toml docs/PROJECT_DESIGN.md docs/principles.md docs/development-workflow.md docs/experiments/README.md global/AGENTS.md skills/implement/SKILL.md skills/review/SKILL.md skills/bootstrap-project/SKILL.md templates/project/AGENTS.md templates/project/PROJECT_CONTEXT.md templates/project/verify.sh scripts/install.sh scripts/update.sh scripts/doctor.sh experimental/README.md"
 errors=0
 
@@ -51,7 +57,7 @@ check_agent_config() {
   fi
 }
 
-printf 'Agent Engineering Kit doctor\n'
+printf 'Agent Engineering Kit companion support doctor\n'
 printf 'Repository: %s\n' "$REPO_DIR"
 printf 'Kit version: %s\n' "$KIT_VERSION"
 
@@ -82,8 +88,8 @@ for skill in $STABLE_SKILLS; do
 done
 for agent in $STABLE_AGENTS; do
   check_agent_config "$REPO_DIR/.codex/agents/$agent.toml" "Agent '$agent' config"
-  check_link "$AGENTS_DIR/$agent.toml" "$REPO_DIR/.codex/agents/$agent.toml" "Agent '$agent'"
 done
+python3 "$SCRIPT_DIR/agent_files.py" doctor "$REPO_DIR" "$AGENTS_DIR" || fail "custom-agent copies are missing, stale, or locally modified"
 
 if git -C "$REPO_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   revision=$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || printf 'uncommitted-bootstrap')
@@ -98,3 +104,4 @@ if [ "$errors" -ne 0 ]; then
 fi
 
 printf 'Doctor found no problems.\n'
+printf 'This checks companion links and config, not plugin discovery or runtime sandbox behavior.\n'
