@@ -11,6 +11,6 @@
 - 설치 과정에서 기존 사용자 설정을 덮어쓰거나 임의로 삭제하지 않는다.
 - 문서와 실제 동작이 다르면 실제 동작을 확인하고 문서를 바로잡는다.
 - 높은 Agent Engineering Level 자체를 목표로 하지 않고 Task에 필요한 최소 Level을 사용한다.
-- v0.1 Stable workflow의 retry 한도와 DONE evidence는 `docs/development-workflow.md`를 따른다.
+- v0.1 Stable workflow의 단계 보류, retry 한도와 DONE evidence는 `skills/implement/SKILL.md`를 실행 기준으로 삼는다. `docs/development-workflow.md`는 그 기준을 설명하는 문서이며 별도 실행 요건을 추가하지 않는다.
 
 세부 workflow는 관련 Skill에 둔다.

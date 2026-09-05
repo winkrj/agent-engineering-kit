@@ -42,13 +42,13 @@ Level 6  Orchestration
 - 최소 전역 guidance인 `global/AGENTS.md`
 - 구현, 리뷰, 새 프로젝트 bootstrap을 위한 instruction-only Skills
 - 독립된 read-only Reviewer와 조건부 Explorer custom agents
-- 최대 3회 Test/Fix와 최대 2회 Review/Fix workflow
+- 동일한 실패에 최대 3회 Test/Fix와 최초 review 포함 최대 2회 Review/Fix workflow
 - 프로젝트별 `AGENTS.md`, `PROJECT_CONTEXT.md`, `verify.sh` 시작 template
 - 충돌을 감지하고 기존 사용자 파일을 보존하는 설치와 업데이트
 - 설치 상태와 필수 파일을 확인하는 doctor
 - 실제 프로젝트의 의미 있는 경험을 기록하는 가벼운 형식
 
-Workflow의 상세 routing, retry 한도, DONE evidence는 [`docs/development-workflow.md`](docs/development-workflow.md)를 따른다.
+Workflow의 실행 기준은 [`skills/implement/SKILL.md`](skills/implement/SKILL.md)이며, [`docs/development-workflow.md`](docs/development-workflow.md)는 적용 범위와 관련 지침을 설명한다.
 
 ## 설치
 

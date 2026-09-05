@@ -9,9 +9,11 @@ This `SKILL.md` is the self-contained runtime source for the implementation work
 
 ## 1. Understand
 
-- Confirm the requested outcome, scope, constraints, prohibited changes, and completion evidence.
+- Establish the requested outcome, scope, constraints, prohibited changes, and completion evidence from the request, prior conversation, and relevant files.
+- Do not ask again for choices or valid authorization already provided. Ask only about missing information that materially changes the outcome or scope and cannot be resolved from existing evidence. Make reversible routine implementation choices using existing patterns and disclose material assumptions.
 - Separate facts from assumptions and identify material uncertainty.
 - Preserve unrelated user changes.
+- Pause only steps that depend on missing information, authorization, or user action; continue independent work already within scope and authorization. State the affected step, the concrete blocker, and whether user judgment or action is needed. Do not perform an action requiring explicit approval before receiving that approval, bypass prohibitions, or risk user-owned data or settings to keep working.
 
 ## 2. Explore
 
@@ -38,8 +40,8 @@ This `SKILL.md` is the self-contained runtime source for the implementation work
 
 - Run the narrowest relevant tests first and broader verification when justified.
 - On failure, diagnose using evidence, make the smallest fix, and retest.
-- Stop after at most 3 fix iterations.
-- If still failing, report the failing verification, attempted fixes, current cause hypothesis, blocker, and why human judgment is needed.
+- Limit fix-and-retest iterations for the same failure to 3. At the limit, stop that loop, not independent authorized work. Do not reset the limit by relabeling the same failure or repeat checks without a changed input or concrete evidence that a rerun is useful.
+- If still failing, report the failing verification, attempted fixes, current cause hypothesis, remaining impact, and whether human judgment or action is needed. Do not claim the affected work is complete.
 
 ## 6. Independent review
 
@@ -50,15 +52,15 @@ This `SKILL.md` is the self-contained runtime source for the implementation work
 ## 7. Bounded review fix loop
 
 - Fix Critical/High findings, rerun relevant tests, and request re-review.
-- Stop after at most 2 review cycles, including the initial review.
+- Limit the review loop to 2 review cycles, including the initial review. At the limit, stop that loop and continue only independent authorized work.
 - Do not loop indefinitely on Medium/Low polish. Prioritize actual correctness and impact over the label alone.
 - If Critical/High risk remains, report it instead of claiming completion.
 
 ## 8. Final verification and diff review
 
-- Run the project verification entrypoint when available.
+- Run the project verification entrypoint when available. A command may supply evidence for multiple build/test/check requirements. Reuse results for the same relevant source and environment state; rerun when subsequent changes, failures, or environment changes invalidate them.
 - Review the complete diff for scope creep, accidental edits, debug output, and missed call sites.
-- DONE evidence should include available build/compile, relevant tests, project verification, Reviewer Critical = 0, and Reviewer High = 0.
+- DONE evidence should include available build/compile, relevant tests, project verification, and either an actual Reviewer result of Critical = 0 and High = 0 or the permitted skip condition and its reason. A skipped, unavailable, or not-run review is not a zero-finding result. Reviewer unavailability does not itself permit skipping an otherwise required independent review.
 - Distinguish passed, failed, skipped, unavailable, and not-run checks.
 
 ## 9. Report

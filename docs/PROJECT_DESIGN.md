@@ -111,7 +111,7 @@ Kit 개선
 
 ## Skills
 
-반복되는 작업을 어떤 순서로 수행할지 정의한다. `review` Skill은 review 방법, checklist, finding format의 canonical source다.
+반복되는 작업을 어떤 순서로 수행할지 정의한다. `implement` Skill은 단계 보류, retry 한도와 DONE evidence의 실행 기준이며, `review` Skill은 review 방법, checklist, finding format의 canonical source다. 설계 문서는 실행 규칙을 중복 정의하지 않고 해당 Skill을 참조한다.
 
 ## Deterministic Tools
 
@@ -170,7 +170,7 @@ TEST
          FIX
           ↓
        RETEST
-       max 3 fix iterations
+       max 3 fix iterations per failure
    ↓
 REVIEW
    ↓
@@ -185,7 +185,7 @@ Reviewer subagent
          TEST
           ↓
        RE-REVIEW
-       max 2 review cycles
+       max 2 review cycles including initial review
    ↓
 FINAL VERIFICATION
    ↓
@@ -251,39 +251,25 @@ Finding에는 가능한 경우 severity, file/location, problem, evidence, impac
 
 ---
 
-# 8. Bounded Loops와 사람에게 반환하는 조건
+# 8. Bounded Loops와 단계 보류
 
 ## 8.1 Test/Fix Loop
 
-최대 3회의 fix iteration을 기본값으로 한다. 계속 실패하면 중단하고 다음을 보고한다.
-
-- failing verification
-- 시도한 수정
-- 현재 원인 가설
-- 남은 blocker
-- 사람 판단이 필요한 이유
+동일한 실패에 대한 수정–재검증의 횟수, 한도 도달 시 보고 항목과 독립 작업의 지속 기준은 [`implement` §5](../skills/implement/SKILL.md#5-test-and-bounded-fix-loop)를 따른다. 실패 한도는 작업 전체를 즉시 반환하라는 뜻이 아니다.
 
 ## 8.2 Review/Fix Loop
 
-Critical/High finding을 대상으로 최대 2회의 review cycle을 기본값으로 한다. Medium/Low finding 때문에 무한 polishing하지 않는다. Severity label보다 실제 correctness와 영향이 명백히 크다면 실제 위험을 우선한다.
+최초 review를 포함한 횟수 제한과 해결되지 않은 Critical/High의 처리 기준은 [`implement` §7](../skills/implement/SKILL.md#7-bounded-review-fix-loop)를 따른다.
 
-## 8.3 즉시 반환 조건
+## 8.3 명확화와 승인에 의존하는 단계
 
-권한 또는 승인 부족, 요구사항의 중대한 모순, 사용자 소유 데이터 위험, 외부 상태 변경 필요, retry limit 소진 시 사람에게 반환한다.
+승인되지 않은 외부 변경 또는 사용자 조치 때문에 진행할 수 없는 단계의 보류와 독립적인 승인 범위 준비·검증의 지속은 [`implement` §1](../skills/implement/SKILL.md#1-understand)을 따른다. 외부 상태 변경 자체를 새 승인 요구로 해석하지 않는다. 명시적인 승인 요건, 금지 사항과 사용자 소유 데이터·설정의 보호는 유지한다.
 
 ---
 
 # 9. DONE의 정의
 
-AI의 완료 주장만으로 DONE이 되지 않는다. 프로젝트가 지원하는 범위에서 다음 evidence를 요구한다.
-
-- relevant build/compile PASS
-- relevant tests PASS
-- project verification PASS
-- reviewer Critical = 0
-- reviewer High = 0
-
-실행 가능한 검증이 없으면 실행하지 않은 것을 PASS라고 표현하지 않는다. 검증 불가능 영역과 reviewer를 생략한 합리적 이유를 명시한다.
+AI의 완료 주장만으로 DONE이 되지 않는다. 검증 evidence, 결과 재사용, 허용된 Reviewer 생략과 미검증 영역의 표시는 [`implement` §8](../skills/implement/SKILL.md#8-final-verification-and-diff-review)을 따른다. 프로젝트 고유의 완료 조건은 Project AGENTS에 기록한다.
 
 ---
 
